@@ -75,7 +75,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Get Latest Release Information
+      - name: Get latest release information
         uses: ophiosdev/github-action-latest-release@v0.5.0
         id: upstream
         with:
@@ -89,7 +89,6 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           provenance: false
-          push: true
           labels: |
             org.opencontainers.image.title=Pi-hole
             org.opencontainers.image.description=Pi-hole docker with Keepalived, Unbound, Cloudflared, and Stubby added
@@ -98,10 +97,11 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.upstream.outputs.release }}
             org.opencontainers.image.base.name=docker.io/pihole/pihole:latest
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Generate Generic Attestations
+      - name: Generate artifact attestation
         uses: actions/attest@v4.2.2
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
@@ -112,4 +112,5 @@ jobs:
         run: |
           docker buildx imagetools create \
             -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest \
-            -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.upstream.outputs.release }}
+            -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.upstream.outputs.release }} \
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
