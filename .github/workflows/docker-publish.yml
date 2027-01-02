@@ -93,7 +93,7 @@ jobs:
             org.opencontainers.image.title=Pi-hole
             org.opencontainers.image.description=Pi-hole docker with Keepalived, Unbound, Cloudflared, and Stubby added
             org.opencontainers.image.url=${{ github.server_url }}/${{ env.IMAGE_NAME }}
-            org.opencontainers.image.source=${{ github.server_url }}/${{ env.IMAGE_NAME }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.upstream.outputs.release }}
             org.opencontainers.image.base.name=docker.io/pihole/pihole:latest
